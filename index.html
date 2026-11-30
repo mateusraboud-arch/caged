@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arpejos CAGED</title>
+<meta name="theme-color" content="#2a1911">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CAGED">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and exact
+   IDEA a rosewood fretboard chart from a guitar method book
+   PICTURE the neck itself, arpeggio dots coloured by degree, CAGED windows bracketed above it
+   COLOUR rosewood band, bone nut and nickel frets; red root, blue third, ivory fifth, amber seventh
+   TYPE Archivo 800 + Archivo
+   LAYOUT laptop: title and chord readout over a full-width neck, controls in one row; phone: title, readout, sticky neck, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#110d0b);--ink:light-dark(#1d1612,#f1ebe4);--mut:light-dark(#6b5e55,#ab9d92);--line:light-dark(#e8e1da,#2d2520);--soft:light-dark(#f7f3ef,#1b1512);--band:#2a1911;--wood:#3e2519;--bi:#f4ede4;--bm:#cdbcad;--r:#e5402f;--t:#3b86f0;--f:#efe6d4;--s:#f4b223}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{padding-top:calc(clamp(24px,3.5vw,48px) + env(safe-area-inset-top,0px))}
+footer.band{padding-bottom:calc(clamp(24px,3.5vw,48px) + env(safe-area-inset-bottom,0px))}
+html{background:#2a1911}
+body{-webkit-tap-highlight-color:transparent}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:var(--bi)}
+h1{font-weight:800;font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:16ch}
+.lede{color:var(--bm);margin:10px 0 0;max-width:58ch}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 32px;margin-bottom:16px}
+.read{text-align:right}
+.cname{font-weight:800;font-size:clamp(36px,4.8vw,54px);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.alt{color:var(--bm);font-size:15px;margin-top:6px}
+.degs{display:flex;gap:6px 12px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
+.deg{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:16px;white-space:nowrap}
+.dot{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font-size:13px;font-weight:800}
+.neckbox{background:var(--band)}
+.scroll{overflow-x:auto;overscroll-behavior-x:contain}
+.fig{position:relative;height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+svg text{font-family:Archivo,system-ui,sans-serif}
+.where{color:var(--bm);font-size:15px;margin:10px 0 0}
+.ctrls{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1.2fr) minmax(0,1.9fr) minmax(0,1.4fr);gap:18px 24px;margin-top:18px}
+.gl{font-size:13px;font-weight:600;color:var(--bm);margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:var(--bi);font:600 15px Archivo,system-ui,sans-serif;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.chip small{font-size:13px;font-weight:400;color:var(--bm)}
+.chip:hover{background:rgba(255,255,255,.13)}
+.chip:focus-visible{outline:2px solid var(--s);outline-offset:2px}
+.chip[aria-pressed=true]{background:var(--bi);color:var(--band);border-color:var(--bi)}
+.chip[aria-pressed=true] small{color:#6b5446}
+.chip[aria-disabled=true]{opacity:.4;cursor:default}
+.roots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.roots .chip{padding:0}
+.hint{margin:18px 0 0;color:var(--bi);max-width:75ch;border-left:3px solid var(--s);padding-left:12px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 56px}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 12px}
+p{margin:0 0 12px}
+ol{margin:0;padding-left:1.25em}
+li{margin-bottom:10px}
+.ex{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:16px;margin-bottom:14px}
+.ex h3{margin:0 0 4px;font-size:17px}
+.ex p{color:var(--mut);font-size:15px;margin:0 0 12px}
+.go{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Archivo,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.go:hover{border-color:var(--ink)}
+.go:focus-visible{outline:2px solid var(--t);outline-offset:2px}
+.foot{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:900px){.ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cols{grid-template-columns:1fr}.ctrls{grid-template-columns:1fr}.read{text-align:left}.degs{justify-content:flex-start}.fig{height:250px}.neckbox{position:sticky;top:0;padding-top:calc(6px + env(safe-area-inset-top,0px)) !important;z-index:3;margin-inline:calc(-1*max(5vw,16px));padding:6px max(5vw,16px);box-shadow:0 6px 12px -8px rgba(0,0,0,.6)}}
+@media(prefers-reduced-motion:no-preference){.nt{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="in">
+  <div class="head">
+    <div>
+      <h1>Arpejos com sétima no sistema CAGED</h1>
+      <p class="lede">Escolha o tom, o tipo de acorde e uma das cinco formas. Cada bolinha é uma nota do acorde, pintada pelo grau. As apagadas ficam fora da forma escolhida.</p>
+    </div>
+    <div class="read" aria-live="polite">
+      <div class="cname" id="cname">Cmaj7</div>
+      <div class="alt" id="alt"></div>
+      <div class="degs" id="degs"></div>
+    </div>
+  </div>
+  <div class="neckbox"><div class="scroll" id="wrap"><div class="fig" id="fig"><svg id="neck" role="img" aria-label="Braço da guitarra com as notas do arpejo"></svg></div></div></div>
+  <p class="where" id="where"></p>
+  <div class="ctrls">
+    <div><p class="gl">Tom</p><div class="roots" id="roots"></div></div>
+    <div><p class="gl">Tipo de acorde</p><div class="row" id="types"></div></div>
+    <div><p class="gl">Forma, na ordem em que aparece no braço</p><div class="row" id="shapes"></div></div>
+    <div><p class="gl">Mostrar</p><div class="row" id="views"></div><div class="row" id="labs" style="margin-top:6px"></div></div>
+  </div>
+  <p class="hint" id="hint"></p>
+</div>
+</header>
+<main>
+<section class="band"><div class="in cols">
+  <div>
+    <h2>O que é o CAGED</h2>
+    <p>É um jeito de mapear o braço a partir de cinco acordes abertos que todo violonista conhece: <b>C, A, G, E e D</b>. Qualquer acorde maior pode ser tocado com esses cinco desenhos; basta deslizar o desenho até a tônica certa.</p>
+    <p>No Dó, por exemplo: forma C na posição aberta, forma A com pestana na 3ª casa, forma G entre a 4ª e a 8ª, forma E com pestana na 8ª e forma D a partir da 10ª. Depois tudo recomeça 12 casas acima.</p>
+    <p>As formas se encaixam como peças: as notas do fim de uma são as do começo da seguinte. A ordem é sempre C, A, G, E, D e continua de onde parar. Num Fá, por exemplo, a primeira forma no braço é a E.</p>
+  </div>
+  <div>
+    <h2>Por que ajuda no solo</h2>
+    <p>Os mesmos desenhos valem para acordes menores e com sétima, mudando uma ou duas notas: no menor, a 3ª desce meio tom; no 7 e no m7, a sétima fica um tom abaixo da tônica; no maj7, meio tom abaixo.</p>
+    <p>Assim você enxerga <b>tônica, 3ª, 5ª e 7ª</b> de cada acorde em qualquer região. No jazz e no blues, cair numa 3ª ou numa 7ª no momento em que o acorde troca é o que faz o solo soar a harmonia, e não só a escala.</p>
+    <p>No blues, os acordes são quase todos dominantes (tipo 7). No jazz, o ii–V–I passa por m7, 7 e maj7, nessa ordem.</p>
+  </div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="in cols">
+  <div>
+    <h2>Rotina de estudo</h2>
+    <ol>
+      <li>Escolha uma forma e toque o arpejo da nota mais grave à mais aguda e de volta, falando o grau de cada nota.</li>
+      <li>Toque as cinco formas do mesmo acorde, subindo o braço na ordem dos botões.</li>
+      <li>Na mesma forma, troque o tipo (maj7, 7, m7, m7(♭5)) e repare nas notas que mudam.</li>
+      <li>Grave uma progressão no looper e toque o arpejo de cada acorde sem sair da região, mirando a 3ª ou a 7ª no primeiro tempo de cada acorde.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>Aplicando nas progressões</h2>
+    <div class="ex"><h3>ii–V–I em Dó, casas 6 a 10</h3><p>Os três acordes cabem na mesma região. Toque um compasso de cada, sem mover a mão.</p><div class="row" id="ex0"></div></div>
+    <div class="ex"><h3>Blues em Fá, posição aberta</h3><p>Os três dominantes do blues nas primeiras casas, cada um numa forma diferente.</p><div class="row" id="ex1"></div></div>
+  </div>
+</div></section>
+<footer class="band" style="padding-top:0"><div class="in foot">Afinação padrão. No desenho, a 1ª corda (mi agudo) fica em cima e a 6ª (mi grave) embaixo, como na tablatura. Braço até a 15ª casa; cada forma se repete 12 casas acima.</div></footer>
+</main>
+<script>
+{
+// LOGIC START
+const OPEN=[4,11,7,2,9,4];
+const LET='CDEFGAB',NAT=[0,2,4,5,7,9,11];
+const TYPES={
+  maj7:{lab:'maj7',suf:'maj7',iv:[0,4,7,11],deg:['1','3','5','7'],roots:['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'],alt:r=>'Sétima maior. Também escrito '+r+'7M',hint:'Acorde de repouso: é o I do ii–V–I. A 7ª maior fica meio tom abaixo da tônica e dá o som clássico de jazz.'},
+  dom7:{lab:'7',suf:'7',iv:[0,4,7,10],deg:['1','3','5','♭7'],roots:['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'],alt:()=>'Dominante',hint:'Base do blues e o V do ii–V–I. A 3ª e a ♭7 formam um trítono que pede resolução: são as duas notas para mirar.'},
+  m7:{lab:'m7',suf:'m7',iv:[0,3,7,10],deg:['1','♭3','5','♭7'],roots:['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'],alt:()=>'Menor com sétima',hint:'É o ii do ii–V–I e o acorde do blues menor. A ♭3 é a nota que deixa o som menor.'},
+  m7b5:{lab:'m7(♭5)',suf:'m7(♭5)',iv:[0,3,6,10],deg:['1','♭3','♭5','♭7'],roots:['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],alt:r=>'Meio-diminuto. Também escrito '+r+'ø',hint:'É o ii do ii–V menor, como em Am7(♭5), D7, Gm. Em relação ao m7, só a 5ª desce meio tom.'}
+};
+const SH=[{k:'C',a:0,b:3,s:5},{k:'A',a:2,b:5,s:5},{k:'G',a:4,b:8,s:6},{k:'E',a:7,b:10,s:6},{k:'D',a:9,b:13,s:4}];
+const pretty=n=>n[0]+n.slice(1).replace(/#/g,'♯').replace(/b/g,'♭');
+function spell(type,pc){const T=TYPES[type],rn=T.roots[pc],li=LET.indexOf(rn[0]);return T.iv.map((iv,k)=>{const idx=(li+2*k)%7,t=(pc+iv)%12,d=((t-NAT[idx]+18)%12)-6;return LET[idx]+(d<0?'b'.repeat(-d):'#'.repeat(d));});}
+function win(sh,pc){let a=sh.a+pc,b=sh.b+pc;if(a>=12){a-=12;b-=12}return [a,b];}
+function notes(type,pc){const T=TYPES[type],out=[];for(let s=0;s<6;s++)for(let f=0;f<=15;f++){const k=T.iv.indexOf(((OPEN[s]+f-pc)%12+12)%12);if(k>=0)out.push({s,f,k});}return out;}
+// LOGIC END
+const COL=['var(--r)','var(--t)','var(--f)','var(--s)'],TXT=['#fff','#fff','#2a1911','#2a1911'];
+const $=id=>document.getElementById(id);
+const svg=$('neck'),fig=$('fig'),wrap=$('wrap');
+let st={pc:0,type:'maj7',shape:'E',view:innerWidth<700?'zoom':'full',lab:'deg'};
+try{const sv=JSON.parse(localStorage.getItem('caged7')||'null');if(sv&&TYPES[sv.type])st=Object.assign(st,sv);}catch(e){}
+const save=()=>{try{localStorage.setItem('caged7',JSON.stringify(st))}catch(e){}};
+const wins=()=>SH.map(sh=>({k:sh.k,s:sh.s,w:win(sh,st.pc)})).sort((x,y)=>x.w[0]-y.w[0]);
+const isFull=()=>st.view==='full'||st.shape==='all';
+const chip=(v,on,html,extra='')=>`<button class="chip" type="button" data-v="${v}" aria-pressed="${on}" ${extra}>${html}</button>`;
+const casas=(a,b)=>a===0?`cordas soltas até a casa ${b}`:`casas ${a} a ${b}`;
+function draw(){
+  const full=isFull();
+  fig.style.minWidth=full?'760px':'';
+  const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
+  const T=TYPES[st.type],nm=spell(st.type,st.pc),ws=wins(),sel=ws.find(x=>x.k===st.shape);
+  let f0=0,f1=15;if(!full&&sel){f0=Math.max(0,sel.w[0]-1);f1=Math.min(15,sel.w[1]+1);}
+  const L=34,R=10,TP=54,BT=30,n=f1-f0+1,cw=(W-L-R)/n,bh=H-TP-BT,gap=bh/6;
+  const cx=f=>L+(f-f0+.5)*cw,wx=f=>L+(f-f0+1)*cw,sy=s=>TP+gap*(s+.5);
+  const r=Math.max(10,Math.min(cw*.36,gap*.44,15));
+  const x0=f0===0?wx(0):L;
+  let o=`<rect x="${x0}" y="${TP}" width="${W-R-x0}" height="${bh}" rx="4" fill="var(--wood)"/>`;
+  const reps=sel?[[sel.w[0],sel.w[1]],[sel.w[0]+12,sel.w[1]+12]].filter(([a,b])=>a>=f0&&b<=f1):[];
+  if(st.shape!=='all')reps.forEach(([a,b])=>{const x1=a===0?L+2:wx(a-1),x2=wx(b);o+=`<rect x="${x1}" y="${TP-5}" width="${x2-x1}" height="${bh+10}" rx="8" fill="rgba(255,255,255,.06)" stroke="var(--s)" stroke-opacity=".6" stroke-width="1.5"/>`;});
+  const mid=TP+bh/2,ir=Math.max(3,Math.min(cw,gap)*.13);
+  [3,5,7,9,15].forEach(f=>{if(f>=Math.max(f0,1)&&f<=f1)o+=`<circle cx="${cx(f)}" cy="${mid}" r="${ir}" fill="#e9dfca" opacity=".3"/>`;});
+  if(12>=f0&&12<=f1)o+=`<circle cx="${cx(12)}" cy="${TP+gap*2}" r="${ir}" fill="#e9dfca" opacity=".3"/><circle cx="${cx(12)}" cy="${TP+gap*4}" r="${ir}" fill="#e9dfca" opacity=".3"/>`;
+  for(let f=Math.max(f0,1);f<=f1;f++)o+=`<line x1="${wx(f)}" y1="${TP}" x2="${wx(f)}" y2="${TP+bh}" stroke="#c4c8cc" stroke-width="2"/>`;
+  o+=f0===0?`<rect x="${wx(0)-3}" y="${TP-1}" width="6" height="${bh+2}" rx="2" fill="#efe6d2"/>`:`<line x1="${L}" y1="${TP}" x2="${L}" y2="${TP+bh}" stroke="#c4c8cc" stroke-width="2"/>`;
+  [1,1.2,1.5,1.9,2.3,2.8].forEach((w,s)=>{o+=`<line x1="${L}" y1="${sy(s)}" x2="${W-R}" y2="${sy(s)}" stroke="#d9d2c3" stroke-width="${w}" opacity=".85"/><text x="${L/2}" y="${sy(s)}" font-size="13" fill="var(--bm)" text-anchor="middle" dominant-baseline="central">${s+1}ª</text>`;});
+  for(let f=Math.max(f0,1);f<=f1;f++){const m=[3,5,7,9,12,15].includes(f);o+=`<text x="${cx(f)}" y="${H-BT+19}" font-size="13" font-weight="${m?800:400}" fill="${m?'var(--bi)':'var(--bm)'}" text-anchor="middle">${f}</text>`;}
+  const brs=[];ws.forEach((x,i)=>{brs.push({k:x.k,a:x.w[0],b:x.w[1],row:i%2});brs.push({k:x.k,a:x.w[0]+12,b:x.w[1]+12,row:(i+5)%2});});
+  brs.filter(q=>q.a>=f0&&q.b<=f1&&(full||q.k===st.shape)).forEach(q=>{
+    const on=q.k===st.shape,y=full?(q.row?38:16):26,x1=(q.a===0?L:wx(q.a-1))+4,x2=wx(q.b)-4,c=on?'var(--s)':'rgba(244,237,228,.5)';
+    o+=`<g data-shape="${q.k}" style="cursor:pointer"><rect x="${x1}" y="${y-11}" width="${x2-x1}" height="22" fill="transparent"/><path d="M${x1} ${y+7}V${y}H${x2}V${y+7}" fill="none" stroke="${c}" stroke-width="2"/><circle cx="${(x1+x2)/2}" cy="${y}" r="10" fill="${on?'var(--s)':'#4a3226'}" stroke="${c}"/><text x="${(x1+x2)/2}" y="${y}" font-size="13" font-weight="800" fill="${on?'#2a1911':'var(--bi)'}" text-anchor="middle" dominant-baseline="central">${q.k}</text></g>`;});
+  notes(st.type,st.pc).filter(p=>p.f>=f0&&p.f<=f1).forEach(p=>{
+    const inside=st.shape==='all'||reps.some(([a,b])=>p.f>=a&&p.f<=b);
+    const lab=st.lab==='deg'?T.deg[p.k]:pretty(nm[p.k]);
+    o+=`<g class="nt" opacity="${inside?1:.28}"><circle cx="${cx(p.f)}" cy="${sy(p.s)}" r="${r}" fill="${COL[p.k]}" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/><text x="${cx(p.f)}" y="${sy(p.s)}" font-size="13" font-weight="800" fill="${TXT[p.k]}" text-anchor="middle" dominant-baseline="central">${lab}</text></g>`;});
+  svg.innerHTML=o;
+}
+function render(){
+  const T=TYPES[st.type],nm=spell(st.type,st.pc),rn=pretty(T.roots[st.pc]),ws=wins(),sel=ws.find(x=>x.k===st.shape);
+  $('roots').innerHTML=T.roots.map((r,i)=>chip(i,i===st.pc,pretty(r),`aria-label="Tom ${pretty(r)}"`)).join('');
+  $('types').innerHTML=Object.keys(TYPES).map(k=>chip(k,k===st.type,TYPES[k].lab)).join('');
+  $('shapes').innerHTML=ws.map(x=>chip(x.k,x.k===st.shape,`<span>${x.k}</span><small>${x.w[0]}–${x.w[1]}</small>`)).join('')+chip('all',st.shape==='all','<span>Todas</span><small>0–15</small>');
+  $('views').innerHTML=chip('zoom',!isFull(),'Só a forma',st.shape==='all'?'aria-disabled="true"':'')+chip('full',isFull(),'Braço inteiro');
+  $('labs').innerHTML=chip('deg',st.lab==='deg','Graus')+chip('note',st.lab==='note','Notas');
+  $('cname').textContent=rn+T.suf;
+  $('alt').textContent=T.alt(rn);
+  $('degs').innerHTML=T.deg.map((d,k)=>`<span class="deg"><span class="dot" style="background:${COL[k]};color:${TXT[k]}">${d}</span>${pretty(nm[k])}</span>`).join('');
+  $('where').textContent=sel?`Forma ${sel.k}: ${casas(sel.w[0],sel.w[1])}${sel.w[1]+12<=15?` e de novo nas ${casas(sel.w[0]+12,sel.w[1]+12)}`:''}. Tônica de referência na ${sel.s}ª corda.`:'As cinco formas no braço inteiro. Toque uma letra acima do braço para destacar a forma.';
+  $('hint').textContent=T.hint;
+  draw();
+  if(isFull()&&sel&&wrap.scrollWidth>wrap.clientWidth){const W=fig.clientWidth,cw=(W-44)/16;wrap.scrollLeft=Math.max(0,34+sel.w[0]*cw-60);}
+  save();
+}
+const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.getAttribute('aria-disabled')==='true')return;fn(b.dataset.v);render();});
+on('roots',v=>st.pc=+v);on('types',v=>st.type=v);on('shapes',v=>st.shape=v);on('views',v=>st.view=v);on('labs',v=>st.lab=v);
+svg.addEventListener('click',e=>{const g=e.target.closest('[data-shape]');if(g){st.shape=g.dataset.shape;render();}});
+const EX=[[[2,'m7','G'],[7,'dom7','C'],[0,'maj7','E']],[[5,'dom7','E'],[10,'dom7','A'],[0,'dom7','C']]];
+EX.forEach((ex,i)=>{$('ex'+i).innerHTML=ex.map(([pc,t,k],j)=>`<button class="go" type="button" data-j="${j}">${pretty(TYPES[t].roots[pc])}${TYPES[t].suf} · forma ${k}</button>`).join('');
+  $('ex'+i).addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;const [pc,t,k]=ex[+b.dataset.j];Object.assign(st,{pc,type:t,shape:k,view:'zoom'});render();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});});
+const ro=new ResizeObserver(()=>draw());ro.observe(fig);
+render();
+if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+}
+</script>
+</body>
+</html>
